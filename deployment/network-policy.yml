@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: test-network-policy
+  namespace: default # target namespace of the pods you want to apply the policy to
+spec:
+  podSelector:
+    matchLabels:
+      app: nginx # target pods with the label "app: nginx"
+  policyTypes:
+  - Ingress # apply the policy to ingress traffic - IN
+  - Egress # apply the policy to egress traffic - OUT
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 0.0.0.0/0 # allow ingress from any IP address
+            except:
+              - 10.0.0.0/8 # except for the IP addresses in the range 10.0.0.0/8
+        - namespaceSelector:
+            matchLabels:
+              name: kube-system # allow ingress from pods in the kube-system namespace
+        - podSelector:
+            matchLabels:
+              app: nginx # allow ingress from pods with the label "app: nginx"  
+          ports:
+            - protocol: TCP # allow ingress on TCP protocol
+              port: 80 # allow ingress on port 80
+  egress: # apply the policy to egress traffic - OUT
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0 # allow egress to any IP address
+            except:
+              - 10.0.0.0/8 # except for the IP addresses in the range 10.0.0.0/8
+        - namespaceSelector:
+            matchLabels:
+              name: kube-system # allow egress to pods in the kube-system namespace
+        - podSelector:
+            matchLabels:
+              app: nginx # allow egress to pods with the label "app: nginx"  
+          ports:
+            - protocol: TCP # allow egress on TCP protocol
+              port: 80 # allow egress on port 80

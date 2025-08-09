@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: minikube-nginx-deployment
+  labels:
+    app: minikube-nginx
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: minikube-nginx
+  template:
+    metadata:
+      labels:
+        app: minikube-nginx
+    spec:
+      containers:
+      - name: minikube-nginx
+        image: nginx
+        ports:
+        - containerPort: 80
+        resources:
+          limits:
+            cpu: 500m
+            memory: 512Mi
+          requests:
+            cpu: 500m
+            memory: 512Mi
+          
+
+--- 
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: minikube-nginx-service
+spec:
+  type: NodePort
+  selector: 
+    app: minikube-nginx
+  ports:
+  - port: 80
+    targetPort: 80
+    nodePort: 30001
+
+#when iusing minikube to reach the service, get the ip using - minikube service [service_name] --url
